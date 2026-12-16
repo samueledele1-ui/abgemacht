@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Konto erstellen · botbuildr (Nachbau)</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="auth.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-bot" viewBox="0 0 64 64"><rect x="30.3" y="6" width="3.4" height="12" rx="1.7" fill="currentColor"/><circle cx="32" cy="6" r="4.2" fill="currentColor"/><path d="M22 45 22 58 33 46Z" fill="currentColor"/><rect x="12" y="15" width="40" height="34" rx="13" fill="currentColor"/><rect x="19" y="23" width="26" height="19" rx="7" fill="#fff"/><rect x="25.5" y="29" width="4.5" height="7.5" rx="2.25" fill="currentColor"/><rect x="34" y="29" width="4.5" height="7.5" rx="2.25" fill="currentColor"/></symbol>
+  <symbol id="i-schild" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.7 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+</defs></svg>
+
+<div class="auth">
+  <a class="logo" href="index.html"><svg style="color:#1d1d1f"><use href="#i-bot"/></svg><span>bot<b>buildr</b></span></a>
+  <h1 id="titel">Konto erstellen</h1>
+  <p class="sub" id="untertitel">Leg los mit botbuildr.</p>
+  <span class="tarifchip">Dein Tarif: <b id="t-name"></b>, <span id="t-preis"></span><a href="index.html#preise">ändern</a></span>
+
+  <!-- Stufe 1: Wofür? (Partner/Agentur = weiterverkaufen, Chat/Start = eigene Firma; beide gehen immer) -->
+  <div class="kasten stufe zeig" id="s1">
+    <div class="frage">Wofür nutzt du botbuildr?</div>
+    <div class="wahl">
+      <button type="button" data-zweck="agentur"><b>Zum Weiterverkaufen</b>Ich richte Assistenten für andere Firmen ein, z. B. als Agentur<hr><span>Du baust Assistenten für Betriebe und verkaufst sie weiter.</span></button>
+      <button type="button" data-zweck="betrieb"><b>Für meine eigene Firma</b>Z. B. als Dachdecker, Kanzlei oder Werkstatt<hr><span>Du willst einen Assistenten, den deine eigene Firma selbst nutzt.</span></button>
+    </div>
+    <small>Wähl eine Antwort, dann geht es weiter.</small>
+    <small id="passt"></small>
+  </div>
+
+  <!-- Stufe 2: Kontodaten -->
+  <form class="kasten stufe" id="s2" novalidate>
+    <button type="button" class="zurueck" data-zurueck="s1">← Zurück</button>
+    <div class="feldg"><label for="f-name">Dein Name</label><input id="f-name" autocomplete="name" required><span class="err">Bitte gib deinen Namen ein.</span></div>
+    <div class="feldg"><label for="f-firma" id="l-firma">Name deiner Firma</label><input id="f-firma" autocomplete="organization" required><span class="err">Bitte gib einen Firmennamen ein.</span></div>
+    <div class="feldg"><label for="f-mail">E-Mail</label><input id="f-mail" type="email" autocomplete="email" required><span class="err">Bitte gib eine gültige E-Mail-Adresse ein.</span></div>
+    <div class="feldg"><label for="f-pw">Passwort</label><div class="pw"><input id="f-pw" type="password" autocomplete="new-password" minlength="10" required style="width:100%"><button type="button" id="pw-zeig">Zeigen</button></div><span class="err">Mindestens 10 Zeichen.</span></div>
+    <label class="check"><input type="checkbox" id="f-agb"> <span>Ich akzeptiere die <a href="#">AGB</a> und den <a href="#">Auftragsverarbeitungsvertrag</a>. Die <a href="#">Datenschutzerklärung</a> habe ich gelesen.</span></label>
+    <button class="btn p" type="submit">Konto erstellen</button>
+  </form>
+
+  <!-- Stufe 3: E-Mail bestätigen (Code) -->
+  <form class="kasten stufe" id="s3" novalidate>
+    <div class="frage">Wir haben dir einen Code an <b id="c-mail"></b> geschickt.</div>
+    <div class="code" id="code"><input inputmode="numeric" maxlength="1" aria-label="Ziffer 1"><input inputmode="numeric" maxlength="1" aria-label="Ziffer 2"><input inputmode="numeric" maxlength="1" aria-label="Ziffer 3"><input inputmode="numeric" maxlength="1" aria-label="Ziffer 4"><input inputmode="numeric" maxlength="1" aria-label="Ziffer 5"><input inputmode="numeric" maxlength="1" aria-label="Ziffer 6"></div>
+    <button class="btn p" type="submit">Bestätigen</button>
+    <div class="note-nb">Nachbau: Es wird keine Mail verschickt, jeder sechsstellige Code funktioniert.</div>
+  </form>
+
+  <!-- Stufe 4: Tarif bestätigen und bezahlen -->
+  <div class="kasten stufe" id="s4">
+    <div class="frage">Dein Tarif</div>
+    <div class="zus" id="zus"></div>
+    <button class="btn p" type="button" id="zahlen">Zahlungspflichtig bestellen</button>
+    <small>Keine Einrichtungsgebühr. Bei monatlicher Zahlung monatlich kündbar.</small>
+    <div class="note-nb">Im Original geht es hier zur Zahlungsseite des Zahlungsdienstleisters (Karte, SEPA). Im Nachbau wird nichts berechnet.</div>
+  </div>
+
+  <!-- Stufe 5: Fertig, erste Schritte -->
+  <div class="kasten stufe" id="s5">
+    <div class="frage">Dein Konto ist bereit. So geht es weiter:</div>
+    <ol class="schritte">
+      <li><i>1</i>Ersten Assistenten aus der Website bauen</li>
+      <li><i>2</i>Google- oder Microsoft-Kalender verbinden</li>
+      <li><i>3</i>Rufnummer umleiten und Code auf die Website setzen</li>
+    </ol>
+    <a class="btn p" href="index.html">Zum Assistenten</a>
+  </div>
+
+  <p class="unter-link" id="schon">Schon ein Konto? <a href="login.html">Anmelden</a></p>
+  <span class="de"><svg><use href="#i-schild"/></svg>Daten gespeichert in Deutschland</span>
+</div>
+
+<script src="daten.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const q = new URLSearchParams(location.search);
+  const tarif = BB.tarife.find(t => t.id === q.get('plan')) || BB.tarife[1];
+  const jahr = q.get('takt') === 'jahr';
+  const preis = jahr ? `${tarif.jahr.toLocaleString('de-DE')} € im Jahr` : `${tarif.monat} € im Monat`;
+  $('#t-name').textContent = tarif.name; $('#t-preis').textContent = preis;
+  const fuerBeide = tarif.betriebe > 1;
+  $('#passt').textContent = fuerBeide ? `Dein Tarif ${tarif.name} passt zu beidem.` : `Für mehrere Betriebe passen Partner oder Agentur besser. Wechseln geht jederzeit.`;
+
+  const zeige = id => { document.querySelectorAll('.stufe').forEach(s => s.classList.toggle('zeig', s.id === id)); $('#schon').style.display = id === 's1' || id === 's2' ? '' : 'none'; };
+  document.querySelectorAll('[data-zurueck]').forEach(b => b.addEventListener('click', () => zeige(b.dataset.zurueck)));
+
+  let zweck = 'betrieb';
+  document.querySelectorAll('[data-zweck]').forEach(b => b.addEventListener('click', () => {
+    zweck = b.dataset.zweck;
+    $('#l-firma').textContent = zweck === 'agentur' ? 'Name deiner Agentur' : 'Name deiner Firma';
+    zeige('s2'); $('#f-name').focus();
+  }));
+  $('#pw-zeig').addEventListener('click', e => { const i = $('#f-pw'); i.type = i.type === 'password' ? 'text' : 'password'; e.target.textContent = i.type === 'password' ? 'Zeigen' : 'Verbergen'; });
+
+  $('#s2').addEventListener('submit', e => {
+    e.preventDefault();
+    let ok = true;
+    const pruefe = (id, gut) => { const g = $(id).closest('.feldg'); g.classList.toggle('fehler', !gut); ok = ok && gut; };
+    pruefe('#f-name', $('#f-name').value.trim().length > 1);
+    pruefe('#f-firma', $('#f-firma').value.trim().length > 1);
+    pruefe('#f-mail', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#f-mail').value));
+    pruefe('#f-pw', $('#f-pw').value.length >= 10);
+    if (!$('#f-agb').checked) { $('#f-agb').parentElement.style.color = 'var(--rot)'; ok = false; } else $('#f-agb').parentElement.style.color = '';
+    if (!ok) return;
+    $('#c-mail').textContent = $('#f-mail').value;
+    $('#titel').textContent = 'E-Mail bestätigen'; $('#untertitel').textContent = 'Damit wir wissen, dass die Adresse dir gehört.';
+    zeige('s3'); $('#code input').focus();
+  });
+
+  // Code-Felder: Ziffer tippen springt weiter, Rücktaste zurück, Einfügen verteilt
+  const felder = [...document.querySelectorAll('#code input')];
+  felder.forEach((f, i) => {
+    f.addEventListener('input', () => { f.value = f.value.replace(/\D/g, ''); if (f.value && felder[i + 1]) felder[i + 1].focus(); });
+    f.addEventListener('keydown', e => { if (e.key === 'Backspace' && !f.value && felder[i - 1]) felder[i - 1].focus(); });
+    f.addEventListener('paste', e => { const z = (e.clipboardData.getData('text').match(/\d/g) || []).slice(0, 6); if (z.length) { e.preventDefault(); z.forEach((d, j) => felder[j].value = d); felder[Math.min(5, z.length)].focus(); } });
+  });
+  $('#s3').addEventListener('submit', e => {
+    e.preventDefault();
+    if (felder.some(f => !f.value)) { felder.find(f => !f.value).focus(); return; }
+    $('#titel').textContent = 'Fast geschafft'; $('#untertitel').textContent = 'Noch den Tarif bestätigen.';
+    $('#zus').innerHTML = `<div><span>Tarif ${tarif.name}</span><b>${preis}</b></div><div><span>Einrichtung</span><b>0 €</b></div><div><span>Zweck</span><b>${zweck === 'agentur' ? 'Weiterverkaufen' : 'Eigene Firma'}</b></div><div class="g"><span>Heute fällig</span><b>${jahr ? tarif.jahr.toLocaleString('de-DE') : tarif.monat} €</b></div>`;
+    zeige('s4');
+  });
+  $('#zahlen').addEventListener('click', () => { $('#titel').textContent = 'Willkommen!'; $('#untertitel').textContent = `Tarif ${tarif.name} ist aktiv.`; zeige('s5'); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Anmelden · botbuildr (Nachbau)</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="auth.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-bot" viewBox="0 0 64 64"><rect x="30.3" y="6" width="3.4" height="12" rx="1.7" fill="currentColor"/><circle cx="32" cy="6" r="4.2" fill="currentColor"/><path d="M22 45 22 58 33 46Z" fill="currentColor"/><rect x="12" y="15" width="40" height="34" rx="13" fill="currentColor"/><rect x="19" y="23" width="26" height="19" rx="7" fill="#fff"/><rect x="25.5" y="29" width="4.5" height="7.5" rx="2.25" fill="currentColor"/><rect x="34" y="29" width="4.5" height="7.5" rx="2.25" fill="currentColor"/></symbol>
+  <symbol id="i-schild" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.7 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+</defs></svg>
+
+<div class="auth">
+  <a class="logo" href="index.html"><svg style="color:#1d1d1f"><use href="#i-bot"/></svg><span>bot<b>buildr</b></span></a>
+  <h1 id="titel">Willkommen zurück</h1>
+  <p class="sub" id="untertitel">Melde dich bei botbuildr an.</p>
+
+  <form class="kasten stufe zeig" id="s1" novalidate>
+    <div class="feldg"><label for="f-mail">E-Mail</label><input id="f-mail" type="email" autocomplete="email"><span class="err">Bitte gib eine gültige E-Mail-Adresse ein.</span></div>
+    <div class="feldg"><label for="f-pw">Passwort</label><input id="f-pw" type="password" autocomplete="current-password"><span class="err">Bitte gib dein Passwort ein.</span></div>
+    <p style="text-align:right;margin:-4px 0 16px;font-size:13.5px"><a href="#" id="vergessen" style="color:var(--blau)">Passwort vergessen?</a></p>
+    <button class="btn p" type="submit">Anmelden</button>
+  </form>
+
+  <!-- Zwei-Faktor-Anmeldung: Code per E-Mail (laut Funktionsvergleich in jedem Tarif) -->
+  <form class="kasten stufe" id="s2" novalidate>
+    <div class="frage">Gib den Code ein, den wir an <b id="c-mail"></b> geschickt haben.</div>
+    <div class="feldg"><input id="f-code" inputmode="numeric" maxlength="6" placeholder="123456" style="text-align:center;letter-spacing:.4em;font-size:20px"></div>
+    <button class="btn p" type="submit">Weiter</button>
+    <div class="note-nb">Nachbau: jeder sechsstellige Code funktioniert.</div>
+  </form>
+
+  <form class="kasten stufe" id="s3" novalidate>
+    <button type="button" class="zurueck" id="zurueck">← Zurück</button>
+    <div class="frage">Wir schicken dir einen Link, mit dem du ein neues Passwort setzt.</div>
+    <div class="feldg"><label for="f-mail2">E-Mail</label><input id="f-mail2" type="email"></div>
+    <button class="btn p" type="submit">Link schicken</button>
+  </form>
+
+  <div class="kasten stufe" id="s4"><div class="frage" id="fertig"></div><a class="btn p" href="index.html">Zur Startseite</a>
+    <div class="note-nb">Der Kontobereich (Assistenten, Vorgänge, Kalender, Abrechnung) ist nicht Teil dieses Nachbaus.</div></div>
+
+  <p class="unter-link">Noch kein Konto? <a href="register.html">Jetzt registrieren</a></p>
+  <span class="de"><svg><use href="#i-schild"/></svg>Daten gespeichert in Deutschland</span>
+</div>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const zeige = id => document.querySelectorAll('.stufe').forEach(s => s.classList.toggle('zeig', s.id === id));
+  $('#s1').addEventListener('submit', e => {
+    e.preventDefault();
+    const m = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#f-mail').value), p = $('#f-pw').value.length > 0;
+    $('#f-mail').closest('.feldg').classList.toggle('fehler', !m);
+    $('#f-pw').closest('.feldg').classList.toggle('fehler', !p);
+    if (!m || !p) return;
+    $('#c-mail').textContent = $('#f-mail').value; $('#titel').textContent = 'Anmeldung bestätigen'; $('#untertitel').textContent = 'Zwei-Faktor-Anmeldung per E-Mail.';
+    zeige('s2'); $('#f-code').focus();
+  });
+  $('#s2').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test($('#f-code').value)) { $('#f-code').closest('.feldg').classList.add('fehler'); return; }
+    $('#titel').textContent = 'Angemeldet'; $('#untertitel').textContent = ''; $('#fertig').textContent = 'Du bist angemeldet.'; zeige('s4');
+  });
+  $('#vergessen').addEventListener('click', e => { e.preventDefault(); $('#f-mail2').value = $('#f-mail').value; $('#titel').textContent = 'Passwort vergessen'; zeige('s3'); });
+  $('#zurueck').addEventListener('click', () => { $('#titel').textContent = 'Willkommen zurück'; zeige('s1'); });
+  $('#s3').addEventListener('submit', e => { e.preventDefault(); $('#titel').textContent = 'Schau in dein Postfach'; $('#fertig').textContent = 'Wenn es ein Konto zu dieser Adresse gibt, ist der Link unterwegs.'; zeige('s4'); });
+})();
+</script>
+</body>
+</html>

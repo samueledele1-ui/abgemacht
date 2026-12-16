@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Dein Assistent wird gebaut · botbuildr (Nachbau)</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  body{background:var(--fl)}
+  .dk{background:#fff;border-bottom:1px solid var(--rand2)}
+  .dk .inner{max-width:1200px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;gap:16px}
+  .dk .url{font-size:14px;color:var(--tx2);display:flex;gap:6px;align-items:center}
+  .dk .url svg{width:14px;height:14px}
+  .dk .btn{margin-left:auto;padding:9px 16px}
+  /* Phase 1: Bauen */
+  .bau{max-width:560px;margin:80px auto;background:#fff;border:1px solid var(--rand);border-radius:22px;padding:36px;box-shadow:var(--sch);text-align:center}
+  .bau h1{font-size:28px}
+  .bau .dom{color:var(--blau)}
+  .bau p{color:var(--tx2);margin:10px 0 26px}
+  .balken{height:6px;background:var(--fl);border-radius:6px;overflow:hidden}
+  .balken i{display:block;height:100%;width:0;background:var(--blau);border-radius:6px;transition:width .6s ease}
+  .stufen{list-style:none;padding:0;margin:26px 0 0;text-align:left;display:grid;gap:12px}
+  .stufen li{display:flex;gap:12px;align-items:center;color:var(--tx3);font-size:15px;transition:.3s}
+  .stufen li .k{width:22px;height:22px;border-radius:50%;border:2px solid var(--rand);display:grid;place-items:center;flex:none}
+  .stufen li.lauf{color:var(--tx)}
+  .stufen li.lauf .k{border-color:var(--blau);border-top-color:transparent;animation:dreh .8s linear infinite}
+  .stufen li.ok{color:var(--tx)}
+  .stufen li.ok .k{background:var(--blau);border-color:var(--blau);color:#fff}
+  .stufen li.ok .k svg{width:11px;height:11px}
+  .stufen li em{margin-left:auto;font-style:normal;font-size:13px;color:var(--tx2)}
+  @keyframes dreh{to{transform:rotate(360deg)}}
+  /* Phase 2: Ergebnis */
+  .erg{display:none;max-width:1200px;margin:0 auto;padding:32px 20px 80px;grid-template-columns:380px 1fr;gap:28px;align-items:start}
+  .erg.zeig{display:grid;animation:auf .5s}
+  .karte2{background:#fff;border:1px solid var(--rand);border-radius:20px;padding:24px}
+  .karte2+.karte2{margin-top:16px}
+  .ass{display:flex;gap:14px;align-items:center}
+  .ass .av{width:52px;height:52px;border-radius:50%;background:var(--blau);color:#fff;display:grid;place-items:center;font-family:var(--hf);font-weight:700;font-size:18px}
+  .ass b{display:block;font-size:18px}
+  .ass span{font-size:13.5px;color:var(--tx2)}
+  .anrufen{width:100%;margin-top:20px;padding:16px;font-size:16px;border-radius:14px}
+  .anrufen svg{width:18px;height:18px}
+  .karte2 h3{font-family:var(--bf);font-size:14px;text-transform:uppercase;letter-spacing:.07em;color:var(--tx2);margin-bottom:12px}
+  .steck{display:grid;gap:9px;font-size:14.5px}
+  .steck div{display:flex;justify-content:space-between;gap:12px}
+  .steck span{color:var(--tx2)}
+  .steck b{font-weight:500;text-align:right}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tags span{background:var(--blau-hh);color:var(--blau);border:1px solid #d6e0fb;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:500}
+  .hinw{font-size:13px;color:var(--tx2);background:var(--fl);border-radius:12px;padding:12px 14px;margin-top:14px}
+  .weiter{display:grid;gap:10px}
+  .weiter .btn{width:100%}
+  .vorschau .browser{box-shadow:var(--sch)}
+  .vorschau .seite{height:640px;background:#fff}
+  .vorschau .hero2{height:180px;border-radius:14px;background:linear-gradient(135deg,var(--blau-h),#fff);padding:28px;display:flex;flex-direction:column;justify-content:center}
+  .vorschau .hero2 b{font-family:var(--hf);font-size:26px}
+  .vorschau .hero2 span{color:var(--tx2);margin-top:6px}
+  .vorschau .chatw{width:340px;height:500px;font-size:13.5px}
+  .chatw .ein input{flex:1;border:0;outline:0;font:inherit;min-width:0}
+  .chatw .ein button{color:var(--blau)}
+  .chatw .qr span{cursor:pointer}
+  .chatw .slots{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .chatw .slots button{border:1px solid var(--blau);color:var(--blau);border-radius:8px;padding:4px 9px;font-size:12px;background:#fff}
+  .chatw .slots button:hover{background:var(--blau);color:#fff}
+  /* Anruf-Overlay */
+  .anrufov{position:fixed;inset:0;background:rgba(17,17,19,.72);z-index:80;display:none;place-items:center;padding:20px}
+  .anrufov.zeig{display:grid}
+  .anrufov .tel{width:340px;max-width:100%;height:640px;max-height:92vh;background:linear-gradient(180deg,#1f2937,#0b0f19);border-radius:44px;color:#fff;display:flex;flex-direction:column;align-items:center;padding:44px 22px 26px;box-shadow:0 40px 80px rgba(0,0,0,.5)}
+  .anrufov .tel .av{width:88px;height:88px;border-radius:50%;background:var(--blau);display:grid;place-items:center;font-family:var(--hf);font-size:28px;font-weight:700;position:relative}
+  .anrufov .tel .av.spricht::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid rgba(96,165,250,.7);animation:puls 1.2s infinite}
+  .anrufov .tel b{font-size:20px;margin-top:16px}
+  .anrufov .tel .st{font-size:13.5px;color:#9ca3af;margin-top:4px}
+  .anrufov .tel .ki{font-size:11.5px;color:#9ca3af;margin-top:2px}
+  .anrufov .verlauf{flex:1;width:100%;overflow:auto;margin:18px 0;display:flex;flex-direction:column;gap:8px;font-size:13px}
+  .anrufov .verlauf .m{padding:8px 11px;border-radius:12px;max-width:88%;animation:auf .3s;line-height:1.4}
+  .anrufov .verlauf .m.ki{background:rgba(255,255,255,.1);align-self:flex-start}
+  .anrufov .verlauf .m.ich{background:var(--blau);align-self:flex-end}
+  .anrufov .verlauf .m.sys{align-self:center;font-size:11.5px;color:#9ca3af;background:none}
+  .anrufov .antw{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+  .anrufov .antw button{background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:7px 12px;font-size:12.5px}
+  .anrufov .antw button:hover{background:rgba(255,255,255,.22)}
+  .anrufov .eing{display:flex;gap:8px;width:100%;margin-bottom:18px}
+  .anrufov .eing input{flex:1;min-width:0;background:rgba(255,255,255,.1);border:0;border-radius:999px;padding:10px 14px;color:#fff;font:inherit;font-size:13.5px;outline:0}
+  .anrufov .eing button{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;color:#fff}
+  .anrufov .eing button.hoert{background:var(--rot)}
+  .anrufov .eing svg{width:16px;height:16px}
+  .anrufov .auf{width:64px;height:64px;border-radius:50%;background:var(--rot);display:grid;place-items:center;color:#fff}
+  .anrufov .auf svg{width:26px;height:26px}
+  .anrufov .notiz{background:#fff;color:var(--tx);border-radius:20px;padding:26px;width:420px;max-width:100%;display:none}
+  .anrufov .notiz.zeig{display:block;animation:auf .4s}
+  .anrufov .notiz h3{font-size:20px}
+  .anrufov .notiz p{color:var(--tx2);font-size:14.5px}
+  @media (max-width:900px){.erg{grid-template-columns:1fr}.vorschau .chatw{width:calc(100% - 32px)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-glob" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></symbol>
+  <symbol id="i-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-senden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol>
+  <symbol id="i-schloss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 64 64"><rect x="30.3" y="6" width="3.4" height="12" rx="1.7" fill="currentColor"/><circle cx="32" cy="6" r="4.2" fill="currentColor"/><path d="M22 45 22 58 33 46Z" fill="currentColor"/><rect x="12" y="15" width="40" height="34" rx="13" fill="currentColor"/><rect x="19" y="23" width="26" height="19" rx="7" fill="#fff"/><rect x="25.5" y="29" width="4.5" height="7.5" rx="2.25" fill="currentColor"/><rect x="34" y="29" width="4.5" height="7.5" rx="2.25" fill="currentColor"/></symbol>
+</defs></svg>
+
+<div class="dk"><div class="inner">
+  <a class="logo" href="index.html"><svg style="color:#1d1d1f"><use href="#i-bot"/></svg><span>bot<b>buildr</b></span></a>
+  <span class="url"><svg><use href="#i-glob"/></svg><span id="kopf-url"></span></span>
+  <a class="btn p pill" href="register.html?plan=start&quelle=demo" id="kopf-cta">Für den Betrieb einrichten</a>
+</div></div>
+
+<!-- Phase 1: Der Assistent wird aus der Website gebaut -->
+<div class="bau" id="bau">
+  <h1>Dein Assistent für <span class="dom" id="bau-dom"></span></h1>
+  <p>Er liest die Website und richtet sich selbst ein. Das dauert etwa eine Minute.</p>
+  <div class="balken"><i id="balken"></i></div>
+  <ul class="stufen" id="stufen"></ul>
+</div>
+
+<!-- Phase 2: Ergebnis mit Steckbrief, Chat-Vorschau und Anruf -->
+<div class="erg" id="erg">
+  <div>
+    <div class="karte2">
+      <div class="ass"><span class="av" id="e-av"></span><span><b id="e-name"></b><span>KI-Assistent · Stimme <span id="e-stimme"></span></span></span></div>
+      <button class="btn p anrufen" type="button" id="anrufen"><svg><use href="#i-tel"/></svg>Jetzt im Browser anrufen</button>
+      <div class="hinw">Das ist eine Demo aus der Website. Eingerichtet wird der Assistent danach für den Betrieb, mit Kalender, Leistungen und eigener Nummer.</div>
+    </div>
+    <div class="karte2">
+      <h3>Das hat er gelesen</h3>
+      <div class="steck" id="steck"></div>
+      <h3 style="margin-top:20px">Leistungen</h3>
+      <div class="tags" id="leist"></div>
+    </div>
+    <div class="karte2 weiter">
+      <h3>Wie geht es weiter?</h3>
+      <a class="btn p" href="register.html?plan=start&quelle=demo">Für den Betrieb einrichten</a>
+      <button class="btn s" type="button" id="teilen">Demo-Link kopieren</button>
+      <a class="btn s" href="index.html">Andere Website eingeben</a>
+    </div>
+  </div>
+  <div class="vorschau">
+    <div class="browser">
+      <div class="leiste"><div class="dots"><i></i><i></i><i></i></div><div class="f"><svg><use href="#i-schloss"/></svg><span id="v-url"></span></div></div>
+      <div class="seite">
+        <div class="hero2"><b id="v-titel"></b><span>So sieht der Chat auf deiner Website aus. Schreib ihm etwas.</span></div>
+        <div class="r3" style="margin-top:24px"><i></i><i></i><i></i></div>
+        <div class="b" style="width:220px"></div><div class="b" style="width:160px"></div>
+        <div class="chatw offen" id="cw">
+          <div class="kopf2"><span class="av" id="cw-av"></span><span><b id="cw-name"></b><span>KI-Assistent · antwortet sofort</span></span></div>
+          <div class="ki-hinw">Du schreibst mit einem KI-Assistenten.</div>
+          <div class="msgs" id="cw-msgs" style="overflow:auto;justify-content:flex-start"></div>
+          <div class="qr" id="cw-qr"><span data-q="Ich möchte einen Termin vereinbaren">Termin vereinbaren</span><span data-q="Wann haben Sie geöffnet?">Öffnungszeiten</span><span data-q="Was kostet das?">Preise</span><span class="call" id="cw-call">☎ Assistent anrufen</span></div>
+          <form class="ein" id="cw-form"><input id="cw-in" placeholder="Schreiben Sie eine Nachricht…" autocomplete="off"><button type="submit" aria-label="Senden"><svg><use href="#i-senden"/></svg></button></form>
+          <div class="ds">Mit dem Absenden stimmen Sie der Verarbeitung Ihrer Angaben zu. <u>Datenschutz</u></div>
+        </div>
+        <div class="fab"><svg><use href="#i-chat"/></svg></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Anruf im Browser -->
+<div class="anrufov" id="call" role="dialog" aria-modal="true" aria-label="Anruf">
+  <div class="tel" id="tel">
+    <div class="av" id="c-av"></div>
+    <b id="c-name"></b>
+    <div class="st" id="c-st">Verbinde …</div>
+    <div class="ki">KI-Assistent</div>
+    <div class="verlauf" id="c-verlauf"></div>
+    <div class="antw" id="c-antw"></div>
+    <form class="eing" id="c-form"><input id="c-in" placeholder="Antwort tippen …" autocomplete="off"><button type="button" id="c-mic" aria-label="Sprechen" title="Sprechen (wenn der Browser es kann)"><svg><use href="#i-mic"/></svg></button></form>
+    <button class="auf" type="button" id="c-auf" aria-label="Auflegen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.7 13.3a16 16 0 0 0 3.4 2.6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 4.2 2 2 0 0 1 5.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L9 9.8M22 2 2 22"/></svg></button>
+  </div>
+  <div class="notiz" id="notiz">
+    <h3>Vorgang angelegt</h3>
+    <p>So käme der Anruf beim Betrieb an:</p>
+    <div class="steck" id="notiz-felder" style="margin:16px 0 22px"></div>
+    <div class="weiter"><a class="btn p" href="register.html?plan=start&quelle=demo">Für den Betrieb einrichten</a><button class="btn s" type="button" id="notiz-zu">Zurück zur Demo</button></div>
+  </div>
+</div>
+
+<script src="daten.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
