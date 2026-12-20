@@ -1,0 +1,17 @@
+{
+  "name": "ToDo",
+  "short_name": "ToDo",
+  "description": "Aufgaben und Notizen – offline auf dem Handy",
+  "id": "/todo/",
+  "start_url": "/todo/",
+  "scope": "/todo/",
+  "display": "standalone",
+  "background_color": "#1d3b2f",
+  "theme_color": "#1d3b2f",
+  "lang": "de",
+  "icons": [
+    { "src": "/todo/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/todo/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/todo/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
